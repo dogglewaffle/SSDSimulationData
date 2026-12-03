@@ -1,0 +1,9 @@
+Number of Original Histories: 100000
+Number of Scored Entries: 41108500
+
+Columns of data are as follows:
+1: EventID
+2: Time [ns]
+3: Current_uA
+4: Charge_fC
+

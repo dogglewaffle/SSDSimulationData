@@ -1,0 +1,103 @@
+# ============================================================
+# 100 um Silicon Strip PN Diode Waveform Simulation + Qt GUI
+# ============================================================
+
+# --- System & GUI ---
+b:Ts/UseQt                 = "False"
+b:Gr/Enable    = "False"
+i:Ts/NumberOfThreads       = 0
+b:Ts/ShowCPUTime           = "True"
+
+# --- World ---
+s:Ge/World/Material        = "Vacuum"
+d:Ge/World/HLX             = 7. cm
+d:Ge/World/HLY             = 7. cm
+d:Ge/World/HLZ             = 7. cm
+b:Ge/World/Invisible       = "True"
+
+# --- Single 100 um Silicon Strip (Editable in GUI) ---
+s:Ge/ActiveStrip/Type      = "TsBox"
+s:Ge/ActiveStrip/Parent    = "World"
+s:Ge/ActiveStrip/Material  = "G4_Si"
+dc:Ge/ActiveStrip/HLX      = 500. um      # Strip half-width  (1000 um wide)
+dc:Ge/ActiveStrip/HLY      = 4. mm       # Strip half-length (4 mm long)
+dc:Ge/ActiveStrip/HLZ      = 25. um      # Half-thickness    (100 um thick)
+dc:Ge/ActiveStrip/TransX   = 0. mm
+dc:Ge/ActiveStrip/TransY   = 0. mm
+dc:Ge/ActiveStrip/TransZ   = 0. mm
+d:Ge/ActiveStrip/MaxStepSize = 1. um     # Fine stepping along 100 um depth
+s:Ge/ActiveStrip/Color     = "skyblue"
+s:Ge/ActiveStrip/DrawingStyle = "Solid"
+
+# --- Fe-55 X-ray Source (Shoots along +Z into the z=0 junction face) ---
+s:Ge/BeamPosition/Type     = "Group"
+s:Ge/BeamPosition/Parent   = "World"
+d:Ge/BeamPosition/TransZ   = -60. mm
+d:Ge/BeamPosition/RotY     = 180. deg    # TOPAS beams shoot along -Z by default
+
+s:So/Fe55Beam/Type                       = "Beam"
+s:So/Fe55Beam/Component                  = "BeamPosition"
+s:So/Fe55Beam/BeamParticle               = "gamma"
+s:So/Fe55Beam/BeamEnergySpectrumType     = "Discrete"
+dv:So/Fe55Beam/BeamEnergySpectrumValues  = 2 5.895 6.490 keV
+uv:So/Fe55Beam/BeamEnergySpectrumWeights = 2 0.88 0.12
+s:So/Fe55Beam/BeamPositionDistribution   = "Gaussian"
+s:So/Fe55Beam/BeamPositionCutoffShape    = "Ellipse"
+d:So/Fe55Beam/BeamPositionCutoffX        = 50. um
+d:So/Fe55Beam/BeamPositionCutoffY        = 50. um
+dc:So/Fe55Beam/BeamPositionSpreadX       = 10. um
+dc:So/Fe55Beam/BeamPositionSpreadY       = 10. um
+s:So/Fe55Beam/BeamAngularDistribution    = "None"
+ic:So/Fe55Beam/NumberOfHistoriesInRun    = 100000
+
+
+
+# --- Physics (Accurate Thin-Silicon Energy Loss) ---
+sv:Ph/Default/Modules               = 1 "g4em-standard_opt4"
+d:Ph/Default/CutForElectron         = 1. um
+d:Ph/Default/CutForGamma            = 1. um
+d:Ph/Default/EMRangeMin             = 100. eV
+b:Ph/Default/Fluorescence           = "True"
+b:Ph/Default/Auger                  = "True"
+b:Ph/Default/AugerCascade           = "True"
+b:Ph/Default/DeexcitationIgnoreCut  = "True"
+
+# --- Custom Waveform Scorer (Editable Diode Parameters in GUI) ---
+s:Sc/StripWaveform/Quantity           = "SiliconWaveform"
+s:Sc/StripWaveform/Component          = "ActiveStrip"
+s:Sc/StripWaveform/OutputFile         = "StripWaveform"
+s:Sc/StripWaveform/OutputType         = "ASCII"
+b:Sc/StripWaveform/OutputAfterRun     = "True"
+s:Sc/StripWaveform/IfOutputFileAlreadyExists = "Overwrite"
+
+
+
+
+s:Sc/PrimaryGammaLog/Quantity                         = "PhaseSpace"
+s:Sc/PrimaryGammaLog/Surface                          = "ActiveStrip/AnySurface"
+s:Sc/PrimaryGammaLog/OutputType                       = "ASCII"
+s:Sc/PrimaryGammaLog/OutputFile                       = "PrimaryGammas"
+s:Sc/PrimaryGammaLog/IfOutputFileAlreadyExists        = "Overwrite"
+s:Sc/PrimaryGammaLog/OnlyIncludeParticlesOfGeneration = "Primary"
+s:Sc/PrimaryGammaLog/OnlyIncludeParticlesGoing        = "In"
+sv:Sc/PrimaryGammaLog/OnlyIncludeParticlesNamed       = 1 "gamma"
+b:Sc/PrimaryGammaLog/IncludeEventID                   = "True"
+b:Sc/PrimaryGammaLog/IncludeTrackID                   = "True"
+
+
+
+
+uc:Sc/StripWaveform/BiasVoltage_V      = 50.0
+uc:Sc/StripWaveform/DepletionVoltage_V = 40.0
+dc:Sc/StripWaveform/TimeStep           = 0.01 ns
+dc:Sc/StripWaveform/TimeWindow         = 5 ns
+
+# --- 3D Graphics Viewer Inside Qt GUI ---
+s:Gr/ViewA/Type            = "OpenGL"
+i:Gr/ViewA/WindowSizeX     = 900
+i:Gr/ViewA/WindowSizeY     = 700
+d:Gr/ViewA/Theta           = 70. deg
+d:Gr/ViewA/Phi             = 25. deg
+u:Gr/ViewA/Zoom            = 25.
+b:Gr/ViewA/IncludeAxes     = "True"
+d:Gr/ViewA/AxesSize        = 1. mm
